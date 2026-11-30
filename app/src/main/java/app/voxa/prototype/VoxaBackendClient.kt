@@ -110,7 +110,8 @@ object VoxaBackendClient {
         utterance: String,
         preferredKind: ResponseKind?,
         minutes: Int?,
-        preferences: VoxaPreferences
+        preferences: VoxaPreferences,
+        userContext: PersonalizationContext? = null
     ): BackendAskResult? = withContext(Dispatchers.IO) {
         if (!config.enabled) return@withContext null
         val cleanUrl = validateBackendUrl(config.baseUrl) ?: return@withContext null
@@ -124,7 +125,17 @@ object VoxaBackendClient {
                     put("detailedAnswers", preferences.detailedAnswers)
                     put("focusMinutes", preferences.focusMinutes)
                     put("draftTone", preferences.draftTone.name)
+                    put("personalizeFromApps", preferences.personalizeFromApps)
                 })
+                if (preferences.personalizeFromApps && userContext != null && userContext.isActive) {
+                    put("userContext", JSONObject().apply {
+                        put("connectedApps", JSONArray(userContext.connectedApps))
+                        put("appCategories", JSONArray(userContext.appCategories))
+                        userContext.preferredBrowser?.let { put("preferredBrowser", it) }
+                        put("timeOfDay", userContext.timeOfDay)
+                        put("recentKinds", JSONArray(userContext.recentKinds))
+                    })
+                }
             }
             val conn = (URL("$cleanUrl/v1/ask").openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"

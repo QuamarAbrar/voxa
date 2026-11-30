@@ -177,7 +177,9 @@ data class AssistantUiState(
 data class VoxaPreferences(
     val detailedAnswers: Boolean = false,
     val focusMinutes: Int = 20,
-    val draftTone: DraftTone = DraftTone.WARM
+    val draftTone: DraftTone = DraftTone.WARM,
+    val personalizeFromApps: Boolean = true,
+    val wakeWordEnabled: Boolean = false
 )
 
 sealed interface UserAction {

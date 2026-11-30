@@ -18,6 +18,7 @@ class MockAssistantEngine(
     private val scope: CoroutineScope,
     var preferences: VoxaPreferences = VoxaPreferences(),
     var backendConfig: BackendConfig = BackendConfig(),
+    var userContext: PersonalizationContext = PersonalizationContext(),
     private val onDismissRequested: () -> Unit = {}
 ) {
     private val _state = MutableStateFlow(AssistantUiState())
@@ -152,7 +153,7 @@ class MockAssistantEngine(
             delay(if (action.withActivation) 1500 else 500)
             _state.update { it.copy(phase = AssistantPhase.Thinking(thinkingLabel(action.kind), transcript)) }
             val live = if (backendConfig.enabled) {
-                VoxaBackendClient.ask(backendConfig, action.utterance, action.kind, action.minutes, preferences)
+                VoxaBackendClient.ask(backendConfig, action.utterance, action.kind, action.minutes, preferences, userContext)
             } else null
             if (live != null) {
                 applyLivePayload(live.payload)

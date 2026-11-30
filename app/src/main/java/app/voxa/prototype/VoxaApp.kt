@@ -56,14 +56,38 @@ import kotlinx.coroutines.delay
 import java.util.Calendar
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        const val EXTRA_VOICE_UTTERANCE = "voice_utterance"
+    }
+
     private val overlayAllowed = mutableStateOf(false)
     private val controlOn = mutableStateOf(false)
+    private val pendingVoiceUtterance = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The page is white, so system bar icons are dark.
         enableEdgeToEdge(SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT), SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
-        setContent { VoxaTheme { VoxaApp(overlayAllowed.value, controlOn.value, ::openOverlaySettings, ::openControlSettings, ::launchOverlay, ::launchTask) } }
+        pendingVoiceUtterance.value = intent?.getStringExtra(EXTRA_VOICE_UTTERANCE)
+        setContent {
+            VoxaTheme {
+                VoxaApp(
+                    overlayAllowed.value,
+                    controlOn.value,
+                    pendingVoiceUtterance.value,
+                    { pendingVoiceUtterance.value = null },
+                    ::openOverlaySettings,
+                    ::openControlSettings,
+                    ::launchOverlay,
+                    ::launchTask
+                )
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_VOICE_UTTERANCE)?.let { pendingVoiceUtterance.value = it }
     }
 
     override fun onResume() {
@@ -97,12 +121,16 @@ class VoxaPrefsStore(private val sp: SharedPreferences) {
     fun load() = VoxaPreferences(
         detailedAnswers = sp.getString("answer_style", "DEFAULT") == "DETAILED",
         focusMinutes = sp.getInt("focus_minutes", 20),
-        draftTone = DraftTone.entries.firstOrNull { it.name == sp.getString("draft_tone", null) } ?: DraftTone.WARM
+        draftTone = DraftTone.entries.firstOrNull { it.name == sp.getString("draft_tone", null) } ?: DraftTone.WARM,
+        personalizeFromApps = sp.getBoolean("personalize_from_apps", true),
+        wakeWordEnabled = sp.getBoolean("wake_word_enabled", false)
     )
     fun save(p: VoxaPreferences) = sp.edit()
         .putString("answer_style", if (p.detailedAnswers) "DETAILED" else "CONCISE")
         .putInt("focus_minutes", p.focusMinutes)
-        .putString("draft_tone", p.draftTone.name).apply()
+        .putString("draft_tone", p.draftTone.name)
+        .putBoolean("personalize_from_apps", p.personalizeFromApps)
+        .putBoolean("wake_word_enabled", p.wakeWordEnabled).apply()
     val onboarded get() = sp.getBoolean("onboarded", sp.getBoolean("tried_sample", false))
     fun setOnboarded(v: Boolean) = sp.edit().putBoolean("onboarded", v).apply()
     val askedStyle get() = sp.getBoolean("asked_style", sp.contains("answer_style"))
@@ -141,20 +169,28 @@ private enum class Screen { Onboarding, Home, Settings, Connections, Trophies }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VoxaApp(
-    overlayAllowed: Boolean, controlOn: Boolean, openOverlaySettings: () -> Unit, openControlSettings: () -> Unit,
+    overlayAllowed: Boolean, controlOn: Boolean,
+    pendingVoiceUtterance: String?, onConsumeVoiceUtterance: () -> Unit,
+    openOverlaySettings: () -> Unit, openControlSettings: () -> Unit,
     launchOverlay: (ResponseKind) -> Unit, launchTask: (String) -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val store = remember { VoxaPrefsStore(context.getSharedPreferences("voxa_demo_preferences", Context.MODE_PRIVATE)) }
+    val sharedPrefs = remember { context.getSharedPreferences("voxa_demo_preferences", Context.MODE_PRIVATE) }
+    val store = remember { VoxaPrefsStore(sharedPrefs) }
+    val connectionsStore = remember { ConnectionsStore(sharedPrefs) }
     val scope = rememberCoroutineScope()
     var prefs by remember { mutableStateOf(store.load()) }
     var backend by remember { mutableStateOf(store.loadBackend()) }
-    val engine = remember { MockAssistantEngine(scope, prefs, backend) }
-    val state by engine.state.collectAsState()
     var screen by rememberSaveable { mutableStateOf(if (store.onboarded) Screen.Home else Screen.Onboarding) }
+    var stored by remember { mutableStateOf(store.storedSummary()) }
+    val personalization = remember(prefs, stored, screen, controlOn) {
+        VoxaPersonalization.fromDevice(context, connectionsStore, prefs, store.lastKind)
+    }
+    val engine = remember { MockAssistantEngine(scope, prefs, backend, personalization) }
+    LaunchedEffect(personalization) { engine.userContext = personalization }
+    val state by engine.state.collectAsState()
     var speakSheet by remember { mutableStateOf(false) }
     var overlaySheet by remember { mutableStateOf(false) }
-    var stored by remember { mutableStateOf(store.storedSummary()) }
     var task by rememberSaveable { mutableStateOf<String?>(null) }
     val gameStore = remember { GameStore(context.getSharedPreferences("voxa_demo_preferences", Context.MODE_PRIVATE)) }
     val tracker = remember { GameTracker(gameStore) }
@@ -182,7 +218,6 @@ private fun VoxaApp(
     fun act(a: UserAction) { tracker.onAction(a, state); engine.dispatch(a) }
     var stageOpen by rememberSaveable { mutableStateOf(false) }
 
-    fun updatePrefs(p: VoxaPreferences) { prefs = p; engine.preferences = p; store.save(p); stored = store.storedSummary() }
     fun updateBackend(b: BackendConfig) { backend = b; engine.backendConfig = b; store.saveBackend(b) }
     fun ask(kind: ResponseKind, utterance: String, minutes: Int? = null, activation: Boolean = true) {
         speakSheet = false; screen = Screen.Home; stageOpen = true
@@ -193,6 +228,20 @@ private fun VoxaApp(
         if (AgentCommands.parse(text) != null) { task = text.trim(); return }
         val r = IntentRouter.route(text); ask(r.kind, text.trim().ifEmpty { r.kind.sampleUtterance }, r.minutes, activation = false)
     }
+    LaunchedEffect(pendingVoiceUtterance) {
+        if (!pendingVoiceUtterance.isNullOrBlank()) {
+            askTyped(pendingVoiceUtterance)
+            onConsumeVoiceUtterance()
+        }
+    }
+    LaunchedEffect(prefs.wakeWordEnabled) {
+        if (prefs.wakeWordEnabled) {
+            VoxaWakeService.start(context)
+        } else {
+            VoxaWakeService.stop(context)
+        }
+    }
+    var pendingWakeStart by remember { mutableStateOf(false) }
     fun home() { speaker.stop(); engine.dispatch(UserAction.DismissOverlay); stageOpen = false; screen = Screen.Home }
     val voiceInput = remember {
         VoxaVoiceInput(
@@ -219,9 +268,30 @@ private fun VoxaApp(
         if (granted) {
             voiceError = null
             voicePartial = ""
-            voiceInput.start()
+            if (pendingWakeStart) {
+                pendingWakeStart = false
+                VoxaWakeService.start(context)
+            } else {
+                voiceInput.start()
+            }
         } else {
+            pendingWakeStart = false
             voiceError = "Microphone permission is needed for voice input."
+        }
+    }
+    fun updatePrefs(p: VoxaPreferences) {
+        val wakeChanged = p.wakeWordEnabled != prefs.wakeWordEnabled
+        prefs = p; engine.preferences = p; store.save(p); stored = store.storedSummary()
+        if (wakeChanged && p.wakeWordEnabled) {
+            val granted = ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (granted) VoxaWakeService.start(context)
+            else {
+                pendingWakeStart = true
+                micPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+            }
+        } else if (wakeChanged) {
+            VoxaWakeService.stop(context)
         }
     }
     fun startVoice() {
@@ -266,6 +336,7 @@ private fun VoxaApp(
             else -> Box(Modifier.fillMaxSize().stageDepth(stageOpen)) {
                 FloatingHome(
                     game = game, lastKind = store.lastKind, lastRequest = store.lastRequest, overlayAllowed = overlayAllowed, controlOn = controlOn,
+                    personalization = personalization,
                     onAsk = { k, u -> ask(k, u) }, onAskTyped = ::askTyped, onSpeak = { speakSheet = true; startVoice() }, onTask = { task = it },
                     onSettings = { screen = Screen.Settings }, onConnections = { screen = Screen.Connections }, onOverlay = { overlaySheet = true },
                     onTrophies = { screen = Screen.Trophies }
@@ -444,6 +515,16 @@ private fun PreferencesScreen(
                 HorizontalDivider(color = Vx.Hairline, modifier = Modifier.padding(vertical = 14.dp))
                 PrefGroup("Draft tone", "The first tone a reply draft uses.") {
                     DraftTone.entries.forEach { t -> ChoicePill(t.label, prefs.draftTone == t) { onPrefs(prefs.copy(draftTone = t)) } }
+                }
+                HorizontalDivider(color = Vx.Hairline, modifier = Modifier.padding(vertical = 14.dp))
+                PrefGroup("Connected-app personalization", "Varies recommendations using only apps you connect.") {
+                    ChoicePill("On", prefs.personalizeFromApps) { onPrefs(prefs.copy(personalizeFromApps = true)) }
+                    ChoicePill("Off", !prefs.personalizeFromApps) { onPrefs(prefs.copy(personalizeFromApps = false)) }
+                }
+                HorizontalDivider(color = Vx.Hairline, modifier = Modifier.padding(vertical = 14.dp))
+                PrefGroup("Hands-free “Hey Voxa”", "Listen anywhere · 5s start gap · 6s mid-sentence pause.") {
+                    ChoicePill("On", prefs.wakeWordEnabled) { onPrefs(prefs.copy(wakeWordEnabled = true)) }
+                    ChoicePill("Off", !prefs.wakeWordEnabled) { onPrefs(prefs.copy(wakeWordEnabled = false)) }
                 }
             }
             FrostPanel {

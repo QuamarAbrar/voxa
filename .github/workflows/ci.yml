@@ -1,0 +1,38 @@
+name: Voxa CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run pytest suite
+        env:
+          OLLAMA_URL: http://127.0.0.1:19999
+          OPENAI_COMPAT_URL: http://127.0.0.1:19998/v1
+        run: pytest -v
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run unit tests and build debug & release APKs
+        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease

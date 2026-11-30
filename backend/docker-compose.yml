@@ -1,8 +1,19 @@
 services:
   voxa-backend:
     build: .
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
     ports:
       - "8000:8000"
     environment:
+      - VOXA_ENV=production
+      - VOXA_RATE_LIMIT_PER_MIN=120
       - OLLAMA_URL=http://host.docker.internal:11434
       - OPENAI_COMPAT_URL=http://host.docker.internal:8001/v1
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/health', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3

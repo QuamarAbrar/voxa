@@ -16,6 +16,7 @@ client = TestClient(backend_main.app)
 def test_security_headers_present_on_responses():
     r = client.get("/v1/health")
     assert r.status_code == 200
+    assert r.headers.get("x-request-id")
     assert r.headers.get("x-content-type-options") == "nosniff"
     assert r.headers.get("x-frame-options") == "DENY"
     assert r.headers.get("cache-control") == "no-store"

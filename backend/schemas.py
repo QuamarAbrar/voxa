@@ -174,6 +174,17 @@ class UserPreferences(BaseModel):
     detailedAnswers: bool = False
     focusMinutes: int = Field(default=20, ge=1, le=90)
     draftTone: DraftTone = DraftTone.WARM
+    personalizeFromApps: bool = True
+
+
+class UserContext(BaseModel):
+    """Non-sensitive metadata gathered only from user-connected apps with explicit permission."""
+
+    connectedApps: List[str] = Field(default_factory=list, max_length=16)
+    appCategories: List[str] = Field(default_factory=list, max_length=12)
+    preferredBrowser: Optional[str] = Field(default=None, max_length=64)
+    timeOfDay: Optional[str] = Field(default=None, max_length=24)
+    recentKinds: List[str] = Field(default_factory=list, max_length=8)
 
 
 class AskRequest(BaseModel):
@@ -182,6 +193,7 @@ class AskRequest(BaseModel):
     minutes: Optional[int] = Field(default=None, ge=1, le=90)
     model: str = Field(default="auto", max_length=128)  # "auto", "ensemble", or explicit model tag
     preferences: UserPreferences = Field(default_factory=UserPreferences)
+    userContext: Optional[UserContext] = None
 
 
 class AskResponse(BaseModel):
@@ -198,3 +210,4 @@ class RefineRequest(BaseModel):
     refinement: str = Field(max_length=256)  # e.g. "detailed", "brief", "shorten", "tone:WARM", "priority:CHEAPEST"
     model: str = Field(default="auto", max_length=128)
     preferences: UserPreferences = Field(default_factory=UserPreferences)
+    userContext: Optional[UserContext] = None

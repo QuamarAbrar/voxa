@@ -46,8 +46,10 @@ import kotlinx.coroutines.cancel
 class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
     companion object {
         const val EXTRA_KIND = "kind"
-        /** A typed command to carry out on screen, step by step, instead of a sample response. */
+        /** A typed or spoken command to carry out on screen, step by step, instead of a sample response. */
         const val EXTRA_COMMAND = "command"
+        /** A spoken question/request captured hands-free while over another app. */
+        const val EXTRA_UTTERANCE = "utterance"
     }
 
     private val agent = androidx.compose.runtime.mutableStateOf<AgentRunner?>(null)
@@ -74,8 +76,11 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner, ViewM
         stateController.performRestore(null)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         tracker = GameTracker(GameStore(getSharedPreferences("voxa_demo_preferences", MODE_PRIVATE)))
-        val prefsStore = VoxaPrefsStore(getSharedPreferences("voxa_demo_preferences", MODE_PRIVATE))
-        engine = MockAssistantEngine(serviceScope, prefsStore.load(), prefsStore.loadBackend(), onDismissRequested = { stopSelf() })
+        val sp = getSharedPreferences("voxa_demo_preferences", MODE_PRIVATE)
+        val prefsStore = VoxaPrefsStore(sp)
+        val prefs = prefsStore.load()
+        val userCtx = VoxaPersonalization.fromDevice(this, ConnectionsStore(sp), prefs, prefsStore.lastKind)
+        engine = MockAssistantEngine(serviceScope, prefs, prefsStore.loadBackend(), userCtx, onDismissRequested = { stopSelf() })
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -105,10 +110,15 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner, ViewM
         }
 
         val command = intent?.getStringExtra(EXTRA_COMMAND)
+        val utterance = intent?.getStringExtra(EXTRA_UTTERANCE)
         val steps = command?.let(AgentCommands::parse)
         if (command != null && steps != null) {
             agent.value?.stop()
             agent.value = AgentRunner(this, serviceScope, command, steps)
+        } else if (!utterance.isNullOrBlank()) {
+            agent.value?.stop(); agent.value = null
+            val route = IntentRouter.route(utterance)
+            act(UserAction.Ask(route.kind, utterance.trim(), route.minutes))
         } else {
             agent.value?.stop(); agent.value = null
             val kind = ResponseKind.entries.firstOrNull { it.name == intent?.getStringExtra(EXTRA_KIND) } ?: ResponseKind.PLAN

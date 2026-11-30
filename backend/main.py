@@ -1,8 +1,10 @@
 from collections import defaultdict, deque
 import hmac
 import os
+import re
 import time
 from typing import Deque, Dict
+import uuid
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,10 +22,16 @@ _ALLOWED_ORIGINS = [
 ]
 _RATE_BUCKETS: Dict[str, Deque[float]] = defaultdict(deque)
 
+_IS_PROD = os.getenv("VOXA_ENV", "dev").strip().lower() == "production"
+_REQ_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
 app = FastAPI(
     title="Voxa Open-Source GenUI Backend",
     version="0.1.0",
     description="Multi-model open-source orchestrator (Ollama, vLLM/llama.cpp, ensemble, rule fallback) emitting strict VoxaContract JSON.",
+    docs_url=None if _IS_PROD else "/docs",
+    redoc_url=None if _IS_PROD else "/redoc",
+    openapi_url=None if _IS_PROD else "/openapi.json",
 )
 
 app.add_middleware(
@@ -51,7 +59,11 @@ async def security_middleware(request: Request, call_next):
             return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded"})
         bucket.append(now)
 
+    raw_req_id = request.headers.get("x-request-id", "").strip()
+    req_id = raw_req_id if _REQ_ID_RE.match(raw_req_id) else uuid.uuid4().hex
+
     response = await call_next(request)
+    response.headers["X-Request-ID"] = req_id
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Cache-Control"] = "no-store"

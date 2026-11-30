@@ -33,6 +33,7 @@ import java.util.Calendar
 @Composable
 fun FloatingHome(
     game: GameState, lastKind: ResponseKind?, lastRequest: String?, overlayAllowed: Boolean, controlOn: Boolean,
+    personalization: PersonalizationContext = PersonalizationContext(),
     onAsk: (ResponseKind, String) -> Unit, onAskTyped: (String) -> Unit, onSpeak: () -> Unit, onTask: (String) -> Unit,
     onSettings: () -> Unit, onConnections: () -> Unit, onOverlay: () -> Unit, onTrophies: () -> Unit
 ) {
@@ -97,9 +98,9 @@ fun FloatingHome(
                     val u = lastRequest ?: lastKind.sampleUtterance
                     Starter(lastKind.label, u, xpFor(lastKind), 10, Icons.Rounded.History) { onAsk(lastKind, u) }
                 }
-                Section("Try", null, 11)
-                ResponseKind.entries.filter { it != lastKind && it != ResponseKind.CLARIFY }.forEachIndexed { i, k ->
-                    Starter(k.label, k.sampleUtterance, xpFor(k), 12 + i) { onAsk(k, k.sampleUtterance) }
+                Section(if (personalization.isActive) "For you · ${personalization.connectedApps.size} app(s)" else "Try", null, 11)
+                VoxaPersonalization.tailoredStarters(personalization, lastKind).forEachIndexed { i, s ->
+                    Starter(s.label, s.utterance, xpFor(s.kind), 12 + i) { onAsk(s.kind, s.utterance) }
                 }
                 Starter("Mission", SAMPLE_TASK, "+${GameEvent.TASK_DONE.xp + 2 * GameEvent.TASK_STEP.xp}", 19, Icons.Rounded.TouchApp) { onTask(SAMPLE_TASK) }
 
