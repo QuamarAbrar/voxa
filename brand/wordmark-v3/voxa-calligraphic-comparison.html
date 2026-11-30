@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Voxa — Calligraphic Wordmark Comparison (v3)</title>
+<style>
+  :root {
+    --navy: #081424;
+    --navy-panel: #0C1B30;
+    --frost: #F6F9FF;
+    --muted: #8FAAC7;
+    --border: #173050;
+    --accent: #38BDF8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    background: #050D18;
+    color: var(--frost);
+    padding: 28px 36px;
+    width: 1400px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  h1 { font-size: 25px; font-weight: 750; letter-spacing: -0.02em; }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .pill {
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7DD3FC;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card.recommended {
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dir-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .rec-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(56, 189, 248, 0.18);
+    color: #7DD3FC;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .dir-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .dir-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .large-stage {
+    background: #06101E;
+    border: 1px solid #132844;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .large-stage img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .hdr-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #7996B5;
+    margin-bottom: 6px;
+  }
+  .android-hdr {
+    background: var(--navy);
+    border: 1px solid #1A3558;
+    border-radius: 12px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .hdr-left {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .hdr-left img.orb {
+    position: absolute;
+    left: 14px;
+    opacity: 0.42;
+    pointer-events: none;
+  }
+  .hdr-left img.wm {
+    position: relative;
+    z-index: 1;
+    display: block;
+  }
+  .prefs {
+    font-size: 12px;
+    font-weight: 500;
+    color: #B6CCE4;
+  }
+  .footer-note {
+    background: var(--navy-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer-note strong { color: var(--frost); }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <div class="eyebrow">Voxa Calligraphic Exploration · v3 (Awaiting Selection)</div>
+      <h1>Three Artistic, Calligraphic Voxa Wordmarks</h1>
+      <div class="sub">Left-entering sweeping <code>V</code>, calligraphic stroke modulation, and the exact water orb (<code>wordmark-v2/voxa-orb-still-halo.png</code>) behind the lettering on dark navy.</div>
+    </div>
+    <div class="pill">No app / v2 files modified</div>
+  </div>
+
+  <div class="cols">
+    <!-- Direction 1 -->
+    <div class="card recommended">
+      <div>
+        <div class="card-top">
+          <span class="dir-tag">Direction 1</span>
+          <span class="rec-badge">Recommended</span>
+        </div>
+        <div class="dir-title">Fluid Brush Script</div>
+        <div class="dir-desc">Pointed-brush swells with a wave-crest V entry, tilted oval <code>o</code>, S-curve <code>x</code>, and subtle exit flick on <code>a</code>.</div>
+      </div>
+      <div class="large-stage">
+        <img src="voxa-lockup-1-brush.svg" alt="Direction 1 Fluid Brush Script lockup"/>
+      </div>
+      <div>
+        <div class="hdr-section-label">Android Header Preview · 28 px beside Preferences</div>
+        <div class="android-hdr">
+          <div class="hdr-left" style="height:28px;">
+            <img class="orb" src="../wordmark-v2/voxa-orb-still-halo.png" style="width:34px;height:34px;" alt=""/>
+            <img class="wm" src="voxa-calligraphic-1-brush.svg" style="height:28px;width:auto;" alt="Voxa"/>
+          </div>
+          <span class="prefs">Preferences</span>
+        </div>
+      </div>
+      <div>
+        <div class="hdr-section-label">Compact Header · 24 px beside Preferences</div>
+        <div class="android-hdr" style="padding:8px 16px;">
+          <div class="hdr-left" style="height:24px;">
+            <img class="orb" src="../wordmark-v2/voxa-orb-still-halo.png" style="width:28px;height:28px;left:12px;" alt=""/>
+            <img class="wm" src="voxa-calligraphic-1-brush.svg" style="height:24px;width:auto;" alt="Voxa"/>
+          </div>
+          <span class="prefs" style="font-size:11px;">Preferences</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Direction 2 -->
+    <div class="card">
+      <div>
+        <div class="card-top">
+          <span class="dir-tag">Direction 2</span>
+        </div>
+        <div class="dir-title">Broad-Nib Editorial</div>
+        <div class="dir-desc">Chiseled 35° broad-nib pen strokes with crisp entry/exit serifs, diagonal stress in <code>o</code>, and sculpted <code>a</code> hood.</div>
+      </div>
+      <div class="large-stage">
+        <img src="voxa-lockup-2-broadnib.svg" alt="Direction 2 Broad-Nib Editorial lockup"/>
+      </div>
+      <div>
+        <div class="hdr-section-label">Android Header Preview · 28 px beside Preferences</div>
+        <div class="android-hdr">
+          <div class="hdr-left" style="height:28px;">
+            <img class="orb" src="../wordmark-v2/voxa-orb-still-halo.png" style="width:34px;height:34px;" alt=""/>
+            <img class="wm" src="voxa-calligraphic-2-broadnib.svg" style="height:28px;width:auto;" alt="Voxa"/>
+          </div>
+          <span class="prefs">Preferences</span>
+        </div>
+      </div>
+      <div>
+        <div class="hdr-section-label">Compact Header · 24 px beside Preferences</div>
+        <div class="android-hdr" style="padding:8px 16px;">
+          <div class="hdr-left" style="height:24px;">
+            <img class="orb" src="../wordmark-v2/voxa-orb-still-halo.png" style="width:28px;height:28px;left:12px;" alt=""/>
+            <img class="wm" src="voxa-calligraphic-2-broadnib.svg" style="height:24px;width:auto;" alt="Voxa"/>
+          </div>
+          <span class="prefs" style="font-size:11px;">Preferences</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Direction 3 -->
+    <div class="card">
+      <div>
+        <div class="card-top">
+          <span class="dir-tag">Direction 3</span>
+        </div>
+        <div class="dir-title">Connected Liquid Ribbon</div>
+        <div class="dir-desc">Continuous sculptural ribbon V with a deep basin, plump drop-oval <code>o</code>, and flowing <code>x–a</code> baseline ligature.</div>
+      </div>
+      <div class="large-stage">
+        <img src="voxa-lockup-3-ribbon.svg" alt="Direction 3 Connected Liquid Ribbon lockup"/>
+      </div>
+      <div>
+        <div class="hdr-section-label">Android Header Preview · 28 px beside Preferences</div>
+        <div class="android-hdr">
+          <div class="hdr-left" style="height:28px;">
+            <img class="orb" src="../wordmark-v2/voxa-orb-still-halo.png" style="width:34px;height:34px;" alt=""/>
+            <img class="wm" src="voxa-calligraphic-3-ribbon.svg" style="height:28px;width:auto;" alt="Voxa"/>
+          </div>
+          <span class="prefs">Preferences</span>
+        </div>
+      </div>
+      <div>
+        <div class="hdr-section-label">Compact Header · 24 px beside Preferences</div>
+        <div class="android-hdr" style="padding:8px 16px;">
+          <div class="hdr-left" style="height:24px;">
+            <img class="orb" src="../wordmark-v2/voxa-orb-still-halo.png" style="width:28px;height:28px;left:12px;" alt=""/>
+            <img class="wm" src="voxa-calligraphic-3-ribbon.svg" style="height:24px;width:auto;" alt="Voxa"/>
+          </div>
+          <span class="prefs" style="font-size:11px;">Preferences</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <span><strong>Recommendation:</strong> Direction 1 (Fluid Brush Script) — strongest water-flow character with clean 24 px/28 px Android header legibility.</span>
+    <span><strong>Limitation:</strong> Embedded raster orb in lockup SVGs is suited for dark digital surfaces; 1-colour print/cut requires standalone wordmark SVGs.</span>
+  </div>
+
+</body>
+</html>

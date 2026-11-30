@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 256" width="800" height="256" role="img" aria-labelledby="title">
+  <title id="title">Voxa horizontal lockup (colour)</title>
+  <g id="symbol" transform="translate(16, 16) scale(0.875)">
+    <path fill="#38BDF8" d="M 128 30 C 128 30 156 66 156 88 A 28 28 0 1 1 100 88 C 100 66 128 30 128 30 Z"/>
+    <path fill="#1274D0" d="M 26 68 L 68 68 L 128 172 L 188 68 L 230 68 L 148 210 A 22 22 0 0 1 108 210 Z"/>
+  </g>
+  <g id="wordmark" fill="#081424">
+    <path d="M 284 80 L 310 80 L 336 148 L 362 80 L 388 80 L 348 176 L 324 176 Z"/>
+    <path fill-rule="evenodd" d="M 454 78 A 50 50 0 1 1 453.9 78 Z M 454 102 A 26 26 0 1 0 454.1 102 Z"/>
+    <path d="M 522 80 L 550 80 L 570 110 L 590 80 L 618 80 L 584 128 L 620 176 L 592 176 L 570 144 L 548 176 L 520 176 L 556 128 Z"/>
+    <path fill-rule="evenodd" d="M 684 78 A 50 50 0 1 1 683.9 78 Z M 684 102 A 26 26 0 1 0 684.1 102 Z"/>
+    <rect x="710" y="80" width="24" height="96"/>
+  </g>
+</svg>

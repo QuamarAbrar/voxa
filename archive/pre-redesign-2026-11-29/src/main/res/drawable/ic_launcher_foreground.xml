@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Exact original captured water orb centered in adaptive safe zone behind the custom V -->
+    <item
+        android:width="58dp"
+        android:height="58dp"
+        android:gravity="center">
+        <bitmap
+            android:alpha="0.82"
+            android:gravity="fill"
+            android:src="@drawable/voxa_orb_still_halo" />
+    </item>
+    <item android:drawable="@drawable/ic_voxa_launcher_v" />
+</layer-list>

@@ -1,0 +1,8 @@
+services:
+  voxa-backend:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - OPENAI_COMPAT_URL=http://host.docker.internal:8001/v1

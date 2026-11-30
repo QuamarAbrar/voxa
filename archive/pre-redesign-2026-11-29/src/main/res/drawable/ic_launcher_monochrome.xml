@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Android 13+ monochrome themed layer: subtle orb ring + approved bold custom V -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.8"
+        android:strokeAlpha="0.38"
+        android:pathData="M54,28 A26,26 0 1,1 53.9,28 Z" />
+    <group
+        android:translateX="22"
+        android:translateY="26"
+        android:scaleX="0.28"
+        android:scaleY="0.28">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M22,54 C54,38 94,42 118,74 C132,92 141,110 149,124 C162,100 175,74 187,48 Q189,44 194,44 H210 Q214,44 212,49 C198,84 180,122 163,150 Q158,158 148,158 Q138,158 132,149 C118,125 104,99 89,82 C69,60 44,63 24,71 Q18,73 18,67 Q18,57 22,54 Z" />
+    </group>
+</vector>

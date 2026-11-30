@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 200" width="620" height="200" role="img" aria-labelledby="title">
+  <title id="title">Voxa — Calligraphic Direction 3: Connected Liquid Ribbon</title>
+  <g id="wordmark" fill="#F6F9FF">
+    <!-- V: sculptural horizontal liquid ribbon sweeping smoothly into a deep curved basin and poised crest -->
+    <g id="letter-v">
+      <path d="M 18 56
+               C 48 56, 78 54, 102 74
+               C 124 92, 136 120, 150 136
+               C 168 112, 186 72, 202 48
+               C 208 40, 222 44, 218 54
+               C 202 92, 180 138, 160 152
+               C 146 162, 130 156, 120 138
+               C 104 110, 88 80, 58 76
+               C 40 74, 26 76, 18 72
+               C 12 69, 12 56, 18 56 Z"/>
+    </g>
+    <!-- o: plump calligraphic drop-oval with teardrop inner counter -->
+    <g id="letter-o">
+      <path fill-rule="evenodd" d="M 278 68
+               C 308 68, 328 88, 328 112
+               C 328 138, 306 154, 276 154
+               C 246 154, 226 136, 226 112
+               C 226 86, 248 68, 278 68 Z
+               M 277 84
+               C 261 84, 251 96, 251 112
+               C 251 128, 261 139, 277 139
+               C 293 139, 303 128, 303 112
+               C 303 96, 293 84, 277 84 Z"/>
+    </g>
+    <!-- x + a: rhythmic liquid ribbon ligature connecting lower-right x into the base of a -->
+    <g id="letter-x">
+      <path d="M 352 74
+               C 362 66, 376 70, 386 84
+               L 398 100
+               L 418 74
+               C 424 66, 436 68, 436 76
+               C 436 82, 424 94, 410 110
+               L 432 134
+               C 444 144, 456 144, 472 130
+               L 476 141
+               C 456 156, 432 156, 414 140
+               L 396 122
+               L 372 148
+               C 364 156, 352 152, 354 142
+               C 356 134, 368 124, 382 110
+               L 356 84
+               C 348 76, 348 77, 352 74 Z"/>
+    </g>
+    <g id="letter-a">
+      <path fill-rule="evenodd" d="M 510 68
+               C 532 68, 548 78, 554 90
+               L 556 72
+               C 558 66, 574 66, 574 74
+               L 574 134
+               C 574 142, 582 144, 592 138
+               C 598 134, 602 142, 594 149
+               C 578 160, 556 156, 552 142
+               C 542 150, 526 154, 508 154
+               C 478 154, 460 136, 460 112
+               C 460 86, 480 68, 510 68 Z
+               M 512 84
+               C 495 84, 485 96, 485 112
+               C 485 128, 495 139, 512 139
+               C 530 139, 550 128, 550 112
+               C 550 94, 530 84, 512 84 Z"/>
+    </g>
+  </g>
+</svg>

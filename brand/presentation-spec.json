@@ -1,0 +1,59 @@
+{
+  "brand": "Voxa",
+  "tagline": "Calm voice, clear action.",
+  "brief": "A voice-first Android assistant built around a calm crystal-and-water orb that adapts from ambient listening to focused answers, comparisons, planning, and safe on-screen guidance.",
+  "adjectives": [
+    "fluid",
+    "calm",
+    "crystal-clear",
+    "attentive"
+  ],
+  "criteria": "Distinct from generic waveform/mic icons, legible at 16 px favicon and Android app icon scale, works in one-colour black/white, and bridges the water-drop orb with the V monogram.",
+  "industry": "consumer-app",
+  "nav": [
+    "Assistant",
+    "Focus",
+    "Privacy"
+  ],
+  "brand_color": "#1274D0",
+  "greyscale": true,
+  "designer": "Voxa Identity Study",
+  "round": 1,
+  "concepts": [
+    {
+      "name": "Resonance Drop",
+      "symbol": "concepts/concept-a-symbol.svg",
+      "lockup": "final/voxa-logo-horizontal-color.svg",
+      "idea": "A crystal water drop suspended inside a 60-degree geometric V-vessel — capturing the moment a drop meets the orb.",
+      "rationale": [
+        "100/100 svg_audit score with zero near-miss angles and crisp 16 px legibility",
+        "Unifies Voxa's water-orb visual identity with an unmistakable V monogram",
+        "Separates cleanly by value in two-tone (#1274D0 / #38BDF8), greyscale, and 1-colour black/white"
+      ]
+    },
+    {
+      "name": "Ripple Orb",
+      "symbol": "concepts/concept-b-symbol.svg",
+      "idea": "An open 45-degree acoustic ring framing a centered orb core.",
+      "rationale": [
+        "Direct nod to the floating system overlay orb and outward voice ripple",
+        "99/100 svg_audit score with generous 24-unit ring clearance"
+      ]
+    },
+    {
+      "name": "Crystal Prism V",
+      "symbol": "concepts/concept-c-symbol.svg",
+      "idea": "Interlocking crystal facets forming a geometric V around a suspended diamond.",
+      "rationale": [
+        "Architectural crystal-glass geometry without relying on gradients",
+        "99/100 svg_audit score; strong silhouette in dark mode"
+      ]
+    }
+  ],
+  "recommendation": "Resonance Drop — highest legibility at 16 px, zero unintended readings, and directly bridges the water-drop orb with the custom geometric 'voxa' wordmark.",
+  "next_steps": [
+    "Confirm Resonance Drop direction and two-tone twilight-ice palette (#1274D0 / #38BDF8 / #081424)",
+    "Review app-icon, favicon, website header, and dark/light lockup mockups",
+    "Conduct trademark & reverse-image clearance before public release"
+  ]
+}

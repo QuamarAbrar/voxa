@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voxa_control_label">Voxa screen control</string>
+    <string name="voxa_control_description">Lets Voxa carry out tasks you ask for: it reads the screen of apps you have connected in Voxa → Connections, and taps, types or scrolls only after you approve each step in the Voxa panel. It never types into password fields, never acts in apps you haven\'t connected, and nothing it reads leaves your phone.</string>
+</resources>

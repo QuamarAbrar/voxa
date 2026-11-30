@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original captured water orb inside the 66dp safe zone, the calligraphic V riding across it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="60dp" android:height="60dp" android:gravity="center">
+        <bitmap android:alpha="0.9" android:gravity="fill" android:src="@drawable/voxa_orb_still_halo" />
+    </item>
+    <item android:drawable="@drawable/ic_voxa_mark_v" />
+</layer-list>

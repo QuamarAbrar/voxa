@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><rect width="256" height="256" rx="57.6" fill="#081424"/><g transform="translate(28.42 29.65) scale(0.778)" fill="#FFFFFF">
+  <title id="title">Voxa symbol (colour)</title>
+  <g id="symbol">
+    <path fill="#FFFFFF" d="M 128 30 C 128 30 156 66 156 88 A 28 28 0 1 1 100 88 C 100 66 128 30 128 30 Z"/>
+    <path fill="#FFFFFF" d="M 26 68 L 68 68 L 128 172 L 188 68 L 230 68 L 148 210 A 22 22 0 0 1 108 210 Z"/>
+  </g>
+</g></svg>

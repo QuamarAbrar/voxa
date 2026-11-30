@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 200" width="620" height="200" role="img" aria-labelledby="title">
+  <title id="title">Voxa — Calligraphic Direction 2: Broad-Nib Editorial</title>
+  <g id="wordmark" fill="#F6F9FF">
+    <!-- V: chiseled broad-nib left entry, sweeping diagonal downstroke, crisp angled right upstroke -->
+    <g id="letter-v">
+      <path d="M 28 48
+               L 68 48
+               C 96 48, 114 64, 134 102
+               L 152 136
+               L 188 56
+               L 180 48
+               L 216 48
+               L 206 62
+               L 158 154
+               L 136 154
+               L 100 84
+               C 84 62, 66 64, 40 64
+               L 20 64 Z"/>
+    </g>
+    <!-- o: 35-degree broad-nib oval with crisp thick/thin diagonal stress -->
+    <g id="letter-o">
+      <path fill-rule="evenodd" d="M 282 68
+               C 314 68, 334 86, 330 114
+               C 326 140, 304 154, 274 154
+               C 242 154, 224 136, 228 108
+               C 232 82, 252 68, 282 68 Z
+               M 280 80
+               C 264 80, 254 92, 252 110
+               C 250 128, 260 142, 276 142
+               C 292 142, 304 130, 306 112
+               C 308 94, 296 80, 280 80 Z"/>
+    </g>
+    <!-- x: broad-nib primary stroke with chiseled spurs + crisp secondary stroke -->
+    <g id="letter-x">
+      <path d="M 352 70
+               L 382 70
+               L 400 98
+               L 422 70
+               L 442 70
+               L 408 110
+               L 444 152
+               L 414 152
+               L 394 122
+               L 370 152
+               L 350 152
+               L 386 110
+               L 352 70 Z"/>
+    </g>
+    <!-- a: humanist broad-nib single-story 'a' with sculpted top hood & chiseled terminal -->
+    <g id="letter-a">
+      <path fill-rule="evenodd" d="M 510 68
+               C 532 68, 548 76, 554 88
+               L 554 70
+               L 578 70
+               L 576 138
+               L 590 140
+               L 582 154
+               L 554 152
+               L 552 142
+               C 542 150, 526 154, 508 154
+               C 478 154, 460 136, 464 108
+               C 468 82, 484 68, 510 68 Z
+               M 510 82
+               C 494 82, 486 94, 486 110
+               C 486 128, 496 140, 514 140
+               C 532 140, 552 128, 552 110
+               C 552 92, 530 82, 510 82 Z"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 200" width="620" height="200" role="img" aria-labelledby="title">
+  <title id="title">Voxa — Calligraphic Direction 1: Fluid Brush Script</title>
+  <g id="wordmark" fill="#F6F9FF">
+    <!-- V: expressive pointed-brush sweep from left wave crest into rounded teardrop base, tapering upstroke -->
+    <g id="letter-v">
+      <path d="M 22 64
+               C 44 42, 82 40, 108 62
+               C 130 80, 144 106, 158 134
+               C 174 104, 190 74, 204 48
+               C 208 42, 218 42, 218 50
+               C 218 58, 200 94, 174 144
+               C 166 158, 150 160, 142 146
+               C 122 112, 104 78, 76 66
+               C 54 57, 36 64, 24 72
+               C 18 75, 16 69, 22 64 Z"/>
+    </g>
+    <!-- o: tilted pointed-brush oval with thick swells (24u) and 13u top/bottom hairlines -->
+    <g id="letter-o">
+      <path fill-rule="evenodd" d="M 284 68
+               C 314 68, 334 86, 332 112
+               C 330 138, 308 154, 278 154
+               C 248 154, 230 136, 232 110
+               C 234 84, 254 68, 284 68 Z
+               M 282 81
+               C 264 81, 254 94, 253 111
+               C 252 128, 262 141, 280 141
+               C 298 141, 309 128, 310 111
+               C 311 94, 300 81, 282 81 Z"/>
+    </g>
+    <!-- x: sweeping S-curve primary brush stroke + lighter flared counter-stroke -->
+    <g id="letter-x">
+      <path d="M 358 72
+               C 370 68, 382 72, 392 86
+               L 404 102
+               L 422 76
+               C 427 69, 437 68, 441 73
+               C 444 77, 440 83, 434 90
+               L 413 113
+               L 436 140
+               C 444 149, 436 156, 424 153
+               C 414 150, 406 140, 398 128
+               L 378 148
+               C 372 154, 362 154, 359 149
+               C 356 144, 360 138, 366 131
+               L 388 109
+               L 363 82
+               C 356 76, 354 73, 358 72 Z"/>
+    </g>
+    <!-- a: brush-modulated bowl flowing into a curved downstroke with a gentle exit flick -->
+    <g id="letter-a">
+      <path fill-rule="evenodd" d="M 514 68
+               C 534 68, 548 76, 554 88
+               L 556 74
+               C 557 68, 569 68, 571 75
+               L 570 132
+               C 570 140, 576 142, 584 139
+               C 589 137, 592 143, 586 148
+               C 574 156, 554 155, 550 140
+               C 540 150, 526 154, 510 154
+               C 482 154, 464 136, 466 110
+               C 468 84, 486 68, 514 68 Z
+               M 514 82
+               C 496 82, 487 95, 487 111
+               C 487 127, 498 140, 516 140
+               C 534 140, 548 128, 549 111
+               C 550 94, 534 82, 514 82 Z"/>
+    </g>
+  </g>
+</svg>

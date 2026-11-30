@@ -1,0 +1,7 @@
+# Google Research — generative UI experiment
+
+**Evidence:** S26, Google Research’s November 2025 article. The authors describe Dynamic View generating and coding custom interactive experiences and distinguish it from fixed predefined interfaces. They report that generation can take a minute or more and outputs can be inaccurate. Their preference evaluation explicitly did not account for generation speed, so it is not proof of hands-free usability or safety.
+
+**Image: `img/google_genui/examples.png`.** Official Google Research screenshot collage. Left: a fashion showroom using tabs, three portrait cards, captions and tags. Center: a dark fractal-learning page with a large image and a “Begin the Deep Dive” control. Right: a children’s math page using four colored activity tiles. The three outputs vary by task, illustrating structural adaptation rather than merely filling the same card with different text. This image is provided by Google, not captured by us in a signed-in product.
+
+**Adopt:** route different user intents to appropriate interaction structures. For a hackathon, prefer a small allowlisted component set fed by validated typed data; label this component selection, not full generative UI. **Avoid:** unreviewed generated code, latency without feedback, and treating a visual simulation as verified facts. **Synthetic test:** compare reminder → receipt, itinerary → event list, and routine → checklist; their spoken responses must remain useful without the screen.

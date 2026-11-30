@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+): orb as a quiet ring, V as the solid figure. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#00000000" android:strokeColor="#66FFFFFF" android:strokeWidth="2.6"
+                android:pathData="M54,25a29,29 0,1 1,-0.01 0z" />
+        </vector>
+    </item>
+    <item android:drawable="@drawable/ic_voxa_mark_v_mono" />
+</layer-list>

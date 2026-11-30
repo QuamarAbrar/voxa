@@ -1,0 +1,564 @@
+package app.voxa.prototype
+
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.delay
+import java.util.Calendar
+
+class MainActivity : ComponentActivity() {
+    private val overlayAllowed = mutableStateOf(false)
+    private val controlOn = mutableStateOf(false)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // The page is white, so system bar icons are dark.
+        enableEdgeToEdge(SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT), SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT))
+        super.onCreate(savedInstanceState)
+        setContent { VoxaTheme { VoxaApp(overlayAllowed.value, controlOn.value, ::openOverlaySettings, ::openControlSettings, ::launchOverlay, ::launchTask) } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        overlayAllowed.value = Settings.canDrawOverlays(this)
+        controlOn.value = VoxaControlService.isEnabled(this)
+    }
+
+    private fun openControlSettings() = startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+
+    /** Hands a typed command to the overlay, which runs it step by step over the user's apps. */
+    private fun launchTask(command: String) {
+        if (!Settings.canDrawOverlays(this)) return
+        ContextCompat.startForegroundService(this, Intent(this, OverlayService::class.java).putExtra(OverlayService.EXTRA_COMMAND, command))
+        moveTaskToBack(true)
+    }
+
+    private fun openOverlaySettings() {
+        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+    }
+
+    private fun launchOverlay(kind: ResponseKind) {
+        if (!Settings.canDrawOverlays(this)) return
+        ContextCompat.startForegroundService(this, Intent(this, OverlayService::class.java).putExtra(OverlayService.EXTRA_KIND, kind.name))
+        startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}
+
+/** Local preference store. Keys predating the redesign are read so returning data is kept. */
+class VoxaPrefsStore(private val sp: SharedPreferences) {
+    fun load() = VoxaPreferences(
+        detailedAnswers = sp.getString("answer_style", "DEFAULT") == "DETAILED",
+        focusMinutes = sp.getInt("focus_minutes", 20),
+        draftTone = DraftTone.entries.firstOrNull { it.name == sp.getString("draft_tone", null) } ?: DraftTone.WARM
+    )
+    fun save(p: VoxaPreferences) = sp.edit()
+        .putString("answer_style", if (p.detailedAnswers) "DETAILED" else "CONCISE")
+        .putInt("focus_minutes", p.focusMinutes)
+        .putString("draft_tone", p.draftTone.name).apply()
+    val onboarded get() = sp.getBoolean("onboarded", sp.getBoolean("tried_sample", false))
+    fun setOnboarded(v: Boolean) = sp.edit().putBoolean("onboarded", v).apply()
+    val askedStyle get() = sp.getBoolean("asked_style", sp.contains("answer_style"))
+    fun setAskedStyle() = sp.edit().putBoolean("asked_style", true).apply()
+    val lastKind: ResponseKind? get() = when (val v = sp.getString("last_sample", null)) {
+        null -> null
+        "MORNING_PLAN" -> ResponseKind.PLAN
+        "SCREEN_CUE" -> ResponseKind.SCREEN_GUIDE
+        else -> ResponseKind.entries.firstOrNull { it.name == v }
+    }
+    val lastRequest get() = sp.getString("last_request", null)
+    fun recordAsk(kind: ResponseKind, utterance: String) =
+        sp.edit().putBoolean("tried_sample", true).putString("last_sample", kind.name).putString("last_request", utterance).apply()
+    fun storedSummary(): List<String> = buildList {
+        if (sp.contains("answer_style")) add("Answer length: ${if (sp.getString("answer_style", "") == "DETAILED") "more detail" else "brief"}")
+        if (sp.contains("focus_minutes")) add("Default focus length: ${sp.getInt("focus_minutes", 20)} min")
+        if (sp.contains("draft_tone")) add("Draft tone: ${load().draftTone.label}")
+        lastRequest?.let { add("Last request: “$it”") } ?: lastKind?.let { add("Last sample: ${it.label}") }
+    }
+    fun loadBackend() = BackendConfig(
+        enabled = sp.getBoolean("backend_enabled", true),
+        baseUrl = sp.getString("backend_url", "http://10.0.2.2:8000") ?: "http://10.0.2.2:8000",
+        model = sp.getString("backend_model", "auto") ?: "auto"
+    )
+    fun saveBackend(b: BackendConfig) = sp.edit()
+        .putBoolean("backend_enabled", b.enabled)
+        .putString("backend_url", b.baseUrl)
+        .putString("backend_model", b.model).apply()
+    /** Removes preferences and history; keeps only the fact that the intro was seen. */
+    fun reset() = sp.edit().remove("answer_style").remove("focus_minutes").remove("draft_tone").remove("last_sample")
+        .remove("last_request").remove("tried_sample").remove("asked_style").apply()
+}
+
+private enum class Screen { Onboarding, Home, Settings, Connections, Trophies }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun VoxaApp(
+    overlayAllowed: Boolean, controlOn: Boolean, openOverlaySettings: () -> Unit, openControlSettings: () -> Unit,
+    launchOverlay: (ResponseKind) -> Unit, launchTask: (String) -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val store = remember { VoxaPrefsStore(context.getSharedPreferences("voxa_demo_preferences", Context.MODE_PRIVATE)) }
+    val scope = rememberCoroutineScope()
+    var prefs by remember { mutableStateOf(store.load()) }
+    var backend by remember { mutableStateOf(store.loadBackend()) }
+    val engine = remember { MockAssistantEngine(scope, prefs, backend) }
+    val state by engine.state.collectAsState()
+    var screen by rememberSaveable { mutableStateOf(if (store.onboarded) Screen.Home else Screen.Onboarding) }
+    var speakSheet by remember { mutableStateOf(false) }
+    var overlaySheet by remember { mutableStateOf(false) }
+    var stored by remember { mutableStateOf(store.storedSummary()) }
+    var task by rememberSaveable { mutableStateOf<String?>(null) }
+    val gameStore = remember { GameStore(context.getSharedPreferences("voxa_demo_preferences", Context.MODE_PRIVATE)) }
+    val tracker = remember { GameTracker(gameStore) }
+    var game by remember { mutableStateOf(gameStore.load()) }
+    var voiceListening by remember { mutableStateOf(false) }
+    var voicePartial by remember { mutableStateOf("") }
+    var voiceError by remember { mutableStateOf<String?>(null) }
+    var lastAskedByVoice by remember { mutableStateOf(false) }
+    val speaker = remember { VoxaSpeaker(context) }
+    DisposableEffect(Unit) { onDispose { speaker.shutdown() } }
+    // The overlay can earn XP too; pick that up whenever Voxa comes back to the front.
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) game = gameStore.load() }
+        lifecycle.addObserver(o); onDispose { lifecycle.removeObserver(o) }
+    }
+    LaunchedEffect(state) {
+        tracker.onState(state)
+        val presenting = state.phase as? AssistantPhase.Presenting
+        if (presenting != null && lastAskedByVoice) {
+            lastAskedByVoice = false
+            speaker.speak(presenting.payload.spokenSummary)
+        }
+    }
+    fun act(a: UserAction) { tracker.onAction(a, state); engine.dispatch(a) }
+    var stageOpen by rememberSaveable { mutableStateOf(false) }
+
+    fun updatePrefs(p: VoxaPreferences) { prefs = p; engine.preferences = p; store.save(p); stored = store.storedSummary() }
+    fun updateBackend(b: BackendConfig) { backend = b; engine.backendConfig = b; store.saveBackend(b) }
+    fun ask(kind: ResponseKind, utterance: String, minutes: Int? = null, activation: Boolean = true) {
+        speakSheet = false; screen = Screen.Home; stageOpen = true
+        store.recordAsk(kind, utterance); stored = store.storedSummary()
+        act(UserAction.Ask(kind, utterance, minutes ?: IntentRouter.minutesIn(utterance) ?: if (kind == ResponseKind.FOCUS_TIMER) prefs.focusMinutes else null, activation))
+    }
+    fun askTyped(text: String) {
+        if (AgentCommands.parse(text) != null) { task = text.trim(); return }
+        val r = IntentRouter.route(text); ask(r.kind, text.trim().ifEmpty { r.kind.sampleUtterance }, r.minutes, activation = false)
+    }
+    fun home() { speaker.stop(); engine.dispatch(UserAction.DismissOverlay); stageOpen = false; screen = Screen.Home }
+    val voiceInput = remember {
+        VoxaVoiceInput(
+            context = context,
+            onPartial = { voicePartial = it },
+            onResult = { spoken ->
+                voiceListening = false
+                voicePartial = ""
+                voiceError = null
+                lastAskedByVoice = true
+                askTyped(spoken)
+            },
+            onError = { err ->
+                voiceListening = false
+                voiceError = err
+            },
+            onListeningChanged = { voiceListening = it }
+        )
+    }
+    DisposableEffect(Unit) { onDispose { voiceInput.destroy() } }
+    val micPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            voiceError = null
+            voicePartial = ""
+            voiceInput.start()
+        } else {
+            voiceError = "Microphone permission is needed for voice input."
+        }
+    }
+    fun startVoice() {
+        val granted = ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            voiceError = null
+            voicePartial = ""
+            voiceInput.start()
+        } else {
+            micPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    BackHandler(enabled = screen == Screen.Settings || screen == Screen.Connections || screen == Screen.Trophies || stageOpen) {
+        when (screen) { Screen.Connections, Screen.Settings, Screen.Trophies -> screen = Screen.Home; else -> home() }
+    }
+
+    val view = androidx.compose.ui.platform.LocalView.current
+    val darkGround = screen == Screen.Home
+    LaunchedEffect(darkGround) {
+        (context as? android.app.Activity)?.window?.let { w ->
+            androidx.core.view.WindowCompat.getInsetsController(w, view).apply { isAppearanceLightStatusBars = !darkGround; isAppearanceLightNavigationBars = !darkGround }
+        }
+    }
+    Box(Modifier.fillMaxSize().background(if (darkGround) Color(0xFF03040A) else Vx.Abyss)) {
+        when {
+            screen == Screen.Onboarding -> Onboarding(
+                onTry = { store.setOnboarded(true); ask(ResponseKind.PLAN, ResponseKind.PLAN.sampleUtterance) },
+                onLook = { store.setOnboarded(true); screen = Screen.Home }
+            )
+            screen == Screen.Settings -> PreferencesScreen(
+                prefs, ::updatePrefs, backend, ::updateBackend, stored, overlayAllowed,
+                onReset = { store.reset(); gameStore.reset(); game = gameStore.load(); prefs = store.load(); engine.preferences = prefs; stored = store.storedSummary() },
+                onOverlay = { overlaySheet = true },
+                onPreviewState = { action -> screen = Screen.Home; engine.dispatch(UserAction.Ask(ResponseKind.QUICK_ANSWER, ResponseKind.QUICK_ANSWER.sampleUtterance, withActivation = false)); engine.dispatch(action) },
+                onReplayIntro = { store.setOnboarded(false); screen = Screen.Onboarding },
+                onBack = { screen = Screen.Home }
+            )
+            screen == Screen.Trophies -> TrophyRoom(game, onBack = { screen = Screen.Home })
+            screen == Screen.Connections -> ConnectionsScreen(controlOn, overlayAllowed, openControlSettings, openOverlaySettings, onBack = { screen = Screen.Home }, onStored = { stored = store.storedSummary() })
+            else -> Box(Modifier.fillMaxSize().stageDepth(stageOpen)) {
+                FloatingHome(
+                    game = game, lastKind = store.lastKind, lastRequest = store.lastRequest, overlayAllowed = overlayAllowed, controlOn = controlOn,
+                    onAsk = { k, u -> ask(k, u) }, onAskTyped = ::askTyped, onSpeak = { speakSheet = true; startVoice() }, onTask = { task = it },
+                    onSettings = { screen = Screen.Settings }, onConnections = { screen = Screen.Connections }, onOverlay = { overlaySheet = true },
+                    onTrophies = { screen = Screen.Trophies }
+            ) }
+        }
+        // Voxa itself: a full-screen overlay over whatever is underneath, until empty screen is tapped.
+        if (stageOpen && screen == Screen.Home) {
+            var showTry by remember { mutableStateOf(false) }
+            VoxaStage(
+                orbMode = orbModeOf(state), status = stageStatus(state), onDismiss = ::home, dropToken = state.activationReplayToken,
+                onOrb = { showTry = !showTry; act(UserAction.ReplayActivation) },
+                header = { StageHud(game) { stageOpen = false; screen = Screen.Trophies } },
+                footer = {
+                    if (showTry) StageTryRow((state.phase as? AssistantPhase.Presenting)?.payload?.kind) { k -> showTry = false; ask(k, k.sampleUtterance) }
+                    StageInput(
+                        leading = {
+                            Icon(
+                                Icons.Rounded.Mic,
+                                contentDescription = "Speak to Voxa",
+                                tint = Text70,
+                                modifier = Modifier
+                                    .padding(end = 10.dp)
+                                    .size(22.dp)
+                                    .clickable(role = Role.Button) { speakSheet = true; startVoice() }
+                            )
+                        },
+                        onSend = ::askTyped
+                    )
+                }
+            ) {
+                StageQuest(tracker.goal(state))
+                StageResponse(state, ::act, compact = false, onTask = { task = it.trim() })
+            }
+        }
+        if (screen != Screen.Onboarding) RewardLayer(tracker.rewards, onReward = { game = gameStore.load() }, Modifier.statusBarsPadding().padding(top = 56.dp)) // below the HUD, never over it
+    }
+
+    if (speakSheet) ModalBottomSheet(onDismissRequest = { voiceInput.stop(); speakSheet = false }, containerColor = Vx.FrostSolid) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
+            Text(if (voiceListening) "Listening…" else "Speak to Voxa", style = MaterialTheme.typography.headlineSmall, color = Vx.Ink, modifier = Modifier.semantics { heading() })
+            Spacer(Modifier.height(6.dp))
+            Text(
+                when {
+                    voicePartial.isNotBlank() -> "“$voicePartial”"
+                    voiceListening -> "Speak naturally — ask a question, plan your day, or give a command."
+                    voiceError != null -> voiceError!!
+                    else -> "Tap the button below to speak, or pick a quick starter."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (voiceError != null && !voiceListening) Color(0xFFB3261E) else Vx.InkSoft
+            )
+            Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = { if (voiceListening) voiceInput.stop() else startVoice() },
+                shape = Vx.Pill,
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB), contentColor = Color.White),
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+            ) {
+                Icon(if (voiceListening) Icons.Rounded.Stop else Icons.Rounded.Mic, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(if (voiceListening) "Stop listening" else "Tap to speak")
+            }
+            Spacer(Modifier.height(14.dp))
+            ResponseKind.entries.forEach { k ->
+                StarterRow(k.label, "“${k.sampleUtterance}”", onDark = false) { voiceInput.stop(); ask(k, k.sampleUtterance) }
+            }
+        }
+    }
+    task?.let { command ->
+        ModalBottomSheet(onDismissRequest = { task = null }, containerColor = Vx.FrostSolid) {
+            TaskSheet(command, controlOn, overlayAllowed, openControlSettings, openOverlaySettings,
+                onConnections = { task = null; screen = Screen.Connections },
+                onStart = { task = null; engine.dispatch(UserAction.DismissOverlay); launchTask(command) })
+        }
+    }
+    if (overlaySheet) ModalBottomSheet(onDismissRequest = { overlaySheet = false }, containerColor = Vx.FrostSolid) {
+        OverlaySetup(overlayAllowed, openOverlaySettings) { k -> overlaySheet = false; engine.dispatch(UserAction.DismissOverlay); launchOverlay(k) }
+    }
+}
+
+// ---------------- Onboarding: the drop, then one useful thing ----------------
+@Composable
+private fun Onboarding(onTry: () -> Unit, onLook: () -> Unit) {
+    val motion = remember { motionEnabled() }
+    var revealed by remember { mutableStateOf(!motion) }
+    LaunchedEffect(Unit) { if (motion) { delay(1500); revealed = true } }
+    val a by animateFloatAsState(if (revealed) 1f else 0f, tween(if (motion) 500 else 0), label = "reveal")
+    var replay by remember { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
+        Spacer(Modifier.height(8.dp))
+        MediaTile(Modifier.height(340.dp)) {
+            key(replay) { AndroidView(factory = { ActivationVisual(it).apply { replay() } }, modifier = Modifier.fillMaxSize()) }
+            Box(Modifier.align(Alignment.TopEnd).padding(4.dp)) { GlassButton(Icons.Rounded.Replay, "Replay the drop") { replay++ } }
+        }
+        Spacer(Modifier.height(20.dp))
+        Column(Modifier.alpha(0.25f + 0.75f * a)) {
+            VoxaWordmark(54.dp)
+            Spacer(Modifier.height(18.dp))
+            Text("Help that takes the shape of what you need.", style = MaterialTheme.typography.displaySmall, color = Vx.Foam, modifier = Modifier.semantics { heading() })
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "Say “Hey Voxa” or type. A plan arrives as a list you can tick, a reply as a draft you can edit, a decision side by side.",
+                style = MaterialTheme.typography.bodyLarge, color = Vx.Mist
+            )
+            Spacer(Modifier.height(10.dp))
+            Text("Every thing you get done earns XP. Keep a daily streak, clear quests, collect badges, and dive from Droplet to Abyss.",
+                style = MaterialTheme.typography.bodyMedium, color = Vx.GemInk)
+            Spacer(Modifier.height(28.dp))
+            Button(
+                onClick = onTry, shape = Vx.Pill, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Vx.Ink, contentColor = Vx.OnInk)
+            ) { Text("Start first quest · Plan my morning", style = MaterialTheme.typography.labelLarge); Spacer(Modifier.width(8.dp)); Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(18.dp)) }
+            QuietAction("Look around first", Modifier.fillMaxWidth(), Vx.Mist, onClick = onLook)
+            Spacer(Modifier.height(16.dp))
+            Text("Preview build · no microphone. Screen control stays off until you turn it on. Nothing leaves this phone.", style = MaterialTheme.typography.labelSmall, color = Vx.Mist, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(20.dp))
+        }
+    }
+}
+
+internal fun xpFor(k: ResponseKind) = "+" + (GameEvent.ASK.xp + when (k) {
+    ResponseKind.PLAN -> GameEvent.PLAN_DONE.xp; ResponseKind.FOCUS_TIMER -> GameEvent.TIMER_DONE.xp; ResponseKind.DRAFT -> GameEvent.DRAFT_COPIED.xp
+    ResponseKind.COMPARISON -> GameEvent.COMPARE_PICK.xp; ResponseKind.SCREEN_GUIDE -> GameEvent.GUIDE_DONE.xp; ResponseKind.QUICK_ANSWER -> GameEvent.DEEPER.xp; ResponseKind.CLARIFY -> 0
+})
+
+@Composable
+private fun StarterRow(kind: String, utterance: String, onDark: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, xp: String? = null, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(Vx.Block)
+            .background(if (onDark) Vx.Frost else Vx.Well).border(1.dp, Vx.Hairline, Vx.Block)
+            .clickable(role = Role.Button, onClick = onClick).heightIn(min = 56.dp).padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(kind, style = MaterialTheme.typography.labelSmall, color = Vx.InkSoft, modifier = Modifier.width(64.dp))
+        Text(utterance, style = MaterialTheme.typography.bodyMedium, color = Vx.Ink, modifier = Modifier.weight(1f))
+        if (xp != null) { Spacer(Modifier.width(8.dp)); XpChip(xp) }
+        Box(Modifier.padding(start = 8.dp)) { GlassButton(icon ?: Icons.AutoMirrored.Rounded.ArrowForward, null) }
+    }
+}
+
+/** Depth behind the stage: the page blurs and recedes (blur needs Android 12+; scale and dim always apply). */
+@Composable
+private fun Modifier.stageDepth(open: Boolean): Modifier {
+    val t by animateFloatAsState(if (open) 1f else 0f, tween(if (motionEnabled()) 380 else 0), label = "depth")
+    return this.graphicsLayer { scaleX = 1f - 0.06f * t; scaleY = scaleX }.blur((28 * t).dp)
+}
+
+// ---------------- Preferences ----------------
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PreferencesScreen(
+    prefs: VoxaPreferences, onPrefs: (VoxaPreferences) -> Unit,
+    backend: BackendConfig, onBackend: (BackendConfig) -> Unit,
+    stored: List<String>, overlayAllowed: Boolean,
+    onReset: () -> Unit, onOverlay: () -> Unit, onPreviewState: (UserAction) -> Unit, onReplayIntro: () -> Unit, onBack: () -> Unit
+) {
+    var confirmReset by remember { mutableStateOf(false) }
+    var backendStatus by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxSize().systemBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Vx.Foam) }
+            Text("Preferences", style = MaterialTheme.typography.headlineSmall, color = Vx.Foam, modifier = Modifier.semantics { heading() })
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Everything here is optional, chosen by you, and stored only on this phone.", style = MaterialTheme.typography.bodyMedium, color = Vx.Mist, modifier = Modifier.padding(horizontal = 8.dp))
+            FrostPanel {
+                PrefGroup("Answer length", "Shapes the Answer view’s first version.") {
+                    ChoicePill("Brief", !prefs.detailedAnswers) { onPrefs(prefs.copy(detailedAnswers = false)) }
+                    ChoicePill("More detail", prefs.detailedAnswers) { onPrefs(prefs.copy(detailedAnswers = true)) }
+                }
+                HorizontalDivider(color = Vx.Hairline, modifier = Modifier.padding(vertical = 14.dp))
+                PrefGroup("Default focus length", "Used when you don’t say a duration.") {
+                    listOf(10, 15, 20, 25, 45).forEach { m -> ChoicePill("${m}m", prefs.focusMinutes == m) { onPrefs(prefs.copy(focusMinutes = m)) } }
+                }
+                HorizontalDivider(color = Vx.Hairline, modifier = Modifier.padding(vertical = 14.dp))
+                PrefGroup("Draft tone", "The first tone a reply draft uses.") {
+                    DraftTone.entries.forEach { t -> ChoicePill(t.label, prefs.draftTone == t) { onPrefs(prefs.copy(draftTone = t)) } }
+                }
+            }
+            FrostPanel {
+                Text("What Voxa has stored", style = MaterialTheme.typography.titleMedium, color = Vx.Ink)
+                Spacer(Modifier.height(6.dp))
+                if (stored.isEmpty()) Text("Nothing yet.", style = MaterialTheme.typography.bodyMedium, color = Vx.InkSoft)
+                stored.forEach { Text("· $it", style = MaterialTheme.typography.bodyMedium, color = Vx.Ink) }
+                Spacer(Modifier.height(4.dp))
+                Text("No account, no chat history, no contacts or screen content.", style = MaterialTheme.typography.labelSmall, color = Vx.InkSoft)
+                QuietAction("Reset preferences and history", color = Vx.Coral) { confirmReset = true }
+            }
+            FrostPanel {
+                Text("Over other apps", style = MaterialTheme.typography.titleMedium, color = Vx.Ink)
+                Text(if (overlayAllowed) "Allowed in Android settings." else "Not allowed yet.", style = MaterialTheme.typography.bodyMedium, color = Vx.InkSoft)
+                QuietAction(if (overlayAllowed) "Try the overlay" else "Set up", color = Vx.Tide, onClick = onOverlay)
+            }
+            FrostPanel {
+                Text("Preview states", style = MaterialTheme.typography.titleMedium, color = Vx.Ink)
+                Text("See how Voxa handles things going wrong.", style = MaterialTheme.typography.bodyMedium, color = Vx.InkSoft)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    QuietAction("Connection error", color = Vx.Tide) { onPreviewState(UserAction.TriggerSimulatedError) }
+                    QuietAction("Text-only fallback", color = Vx.Tide) { onPreviewState(UserAction.TriggerSimulatedFallback) }
+                }
+                QuietAction("Replay introduction", color = Vx.Tide, onClick = onReplayIntro)
+            }
+            FrostPanel {
+                PrefGroup("Open-source backend", "Connects to local FastAPI (Ollama / vLLM / llama.cpp); falls back to local mock if offline.") {
+                    ChoicePill("On", backend.enabled) { onBackend(backend.copy(enabled = true)) }
+                    ChoicePill("Off (mock)", !backend.enabled) { onBackend(backend.copy(enabled = false)) }
+                }
+                if (backend.enabled) {
+                    Spacer(Modifier.height(10.dp))
+                    Text("Server URL (emulator: 10.0.2.2:8000)", style = MaterialTheme.typography.labelMedium, color = Vx.InkSoft)
+                    Spacer(Modifier.height(4.dp))
+                    OutlinedTextField(
+                        value = backend.baseUrl,
+                        onValueChange = { onBackend(backend.copy(baseUrl = it)) },
+                        placeholder = { Text("http://10.0.2.2:8000") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    PrefGroup("Model / mode", "Choose auto, ensemble, or a specific open-source model tag.") {
+                        VoxaBackendClient.MODEL_MODES.forEach { mode ->
+                            ChoicePill(mode, backend.model == mode) { onBackend(backend.copy(model = mode)) }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    QuietAction("Test connection", color = Vx.Tide) {
+                        backendStatus = "Checking…"
+                        scope.launch {
+                            backendStatus = VoxaBackendClient.checkHealth(backend.baseUrl).summary
+                        }
+                    }
+                    backendStatus?.let { msg ->
+                        Text(msg, style = MaterialTheme.typography.labelSmall, color = Vx.InkSoft)
+                    }
+                }
+            }
+            FrostPanel {
+                Text("About this preview", style = MaterialTheme.typography.titleMedium, color = Vx.Ink)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Answers are written samples chosen by your request; there’s no wake word, microphone or live model. Tasks are real: Voxa can text, call, email, set alarms and tap through apps you connect — each step only after you approve it.",
+                    style = MaterialTheme.typography.bodyMedium, color = Vx.InkSoft
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+    if (confirmReset) AlertDialog(
+        onDismissRequest = { confirmReset = false },
+        title = { Text("Reset Voxa preferences?") },
+        text = { Text("This removes your answer length, focus length, draft tone, last request, and your XP, streak and badges from this phone. It can’t be undone.") },
+        confirmButton = { TextButton(onClick = { confirmReset = false; onReset() }) { Text("Reset", color = Vx.Coral) } },
+        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } }
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PrefGroup(title: String, detail: String, content: @Composable FlowRowScope.() -> Unit) {
+    Text(title, style = MaterialTheme.typography.titleMedium, color = Vx.Ink)
+    Text(detail, style = MaterialTheme.typography.labelMedium, color = Vx.InkSoft)
+    Spacer(Modifier.height(10.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+}
+
+// ---------------- Overlay setup: explain, then ask in context ----------------
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OverlaySetup(allowed: Boolean, openSettings: () -> Unit, launch: (ResponseKind) -> Unit) {
+    var kind by remember { mutableStateOf(ResponseKind.PLAN) }
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
+        Text("Voxa over any app", style = MaterialTheme.typography.headlineSmall, color = Vx.Ink, modifier = Modifier.semantics { heading() })
+        Spacer(Modifier.height(6.dp))
+        Text("Voxa answers in a panel docked to the bottom of your screen, so the app you’re using stays visible.", style = MaterialTheme.typography.bodyMedium, color = Vx.InkSoft)
+        Spacer(Modifier.height(12.dp))
+        WellBlock {
+            Text("Android calls this “Display over other apps”.", style = MaterialTheme.typography.labelLarge, color = Vx.Ink)
+            Text("It lets Voxa draw the panel. It does not give Voxa your microphone, your screen’s contents, or control of other apps.", style = MaterialTheme.typography.bodyMedium, color = Vx.InkSoft)
+        }
+        Spacer(Modifier.height(16.dp))
+        if (!allowed) {
+            PrimaryAction("Open Android settings", Modifier.fillMaxWidth(), onClick = openSettings)
+            Text("Find Voxa, switch it on, then come back.", style = MaterialTheme.typography.labelSmall, color = Vx.InkSoft, modifier = Modifier.padding(top = 8.dp))
+        } else {
+            Eyebrow("Start with")
+            Spacer(Modifier.height(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ResponseKind.entries.filter { it != ResponseKind.CLARIFY }.forEach { k -> ChoicePill(k.label, k == kind) { kind = k } }
+            }
+            Spacer(Modifier.height(16.dp))
+            PrimaryAction("Show over home screen", Modifier.fillMaxWidth(), Icons.Rounded.Layers) { launch(kind) }
+            Text("Then open any app — the panel stays until you close it. Notification shows while it’s active.", style = MaterialTheme.typography.labelSmall, color = Vx.InkSoft, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}

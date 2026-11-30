@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 256" width="320" height="256" role="img" aria-labelledby="title">
+  <title id="title">Voxa stacked lockup (colour)</title>
+  <g id="symbol" transform="translate(88, 12) scale(0.5625)">
+    <path fill="#38BDF8" d="M 128 30 C 128 30 156 66 156 88 A 28 28 0 1 1 100 88 C 100 66 128 30 128 30 Z"/>
+    <path fill="#1274D0" d="M 26 68 L 68 68 L 128 172 L 188 68 L 230 68 L 148 210 A 22 22 0 0 1 108 210 Z"/>
+  </g>
+  <g id="wordmark" fill="#081424" transform="translate(12, 134) scale(0.58)">
+    <path d="M 24 80 L 50 80 L 76 148 L 102 80 L 128 80 L 88 176 L 64 176 Z"/>
+    <path fill-rule="evenodd" d="M 194 78 A 50 50 0 1 1 193.9 78 Z M 194 102 A 26 26 0 1 0 194.1 102 Z"/>
+    <path d="M 262 80 L 290 80 L 310 110 L 330 80 L 358 80 L 324 128 L 360 176 L 332 176 L 310 144 L 288 176 L 260 176 L 296 128 Z"/>
+    <path fill-rule="evenodd" d="M 424 78 A 50 50 0 1 1 423.9 78 Z M 424 102 A 26 26 0 1 0 424.1 102 Z"/>
+    <rect x="450" y="80" width="24" height="96"/>
+  </g>
+</svg>

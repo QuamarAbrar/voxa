@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Voxa — Concept C: Crystal Prism V</title>
+  <g id="symbol" fill="#000000">
+    <!-- Interlocking crystal facets forming a faceted V around a suspended voice diamond -->
+    <path d="M 28 48 L 80 48 L 128 152 L 102 208 Z"/>
+    <path d="M 176 48 L 228 48 L 146 224 L 120 168 Z"/>
+    <path d="M 128 48 L 150 76 L 128 104 L 106 76 Z"/>
+  </g>
+</svg>

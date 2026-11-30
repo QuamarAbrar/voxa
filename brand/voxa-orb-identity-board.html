@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Voxa — Procedural Water Orb Identity &amp; Mockups</title>
+<style>
+  :root {
+    --twilight: #081424;
+    --cobalt: #1274D0;
+    --sky: #38BDF8;
+    --frost: #F6F9FF;
+    --ink: #0B1726;
+    --muted: #52657A;
+    --border: #DCE5F0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    background: #F4F6F9;
+    color: var(--ink);
+    padding: 24px 36px;
+    width: 1400px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cobalt);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  h1 { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; }
+  .subtitle { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    background: #E8F2FC;
+    color: var(--cobalt);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+  }
+  .card.dark {
+    background: var(--twilight);
+    border-color: #132944;
+    color: #F6F9FF;
+  }
+  .card-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .card.dark .card-label { color: #8AA8C7; }
+  .center-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    min-height: 150px;
+  }
+  .stack-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 150px;
+  }
+  .orb-cradle {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .orb-cradle img {
+    position: absolute;
+    top: 4px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #081424;
+  }
+  .scale-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 12px 0;
+  }
+  .scale-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 26px 0 14px;
+    color: var(--ink);
+  }
+  /* Mockups */
+  .mockup-box {
+    background: #EAEEF4;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 220px;
+  }
+  .mockup-pill {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 600;
+    background: #FFFFFF;
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    margin-top: 14px;
+  }
+  .phone-frame {
+    width: 140px;
+    height: 180px;
+    border-radius: 22px;
+    background: #0D1B2E;
+    border: 4px solid #1E293B;
+    padding: 16px 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    align-content: start;
+  }
+  .app-slot {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+  }
+  .app-slot.voxa {
+    background: var(--twilight);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(106,214,255,0.28);
+  }
+  .browser-mock {
+    background: #FFFFFF;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .browser-bar {
+    background: #F1F5F9;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #CBD5E1; }
+  .tab {
+    margin-left: 10px;
+    background: #FFFFFF;
+    padding: 4px 12px;
+    border-radius: 8px 8px 0 0;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-bottom: none;
+  }
+  .web-hero {
+    background: linear-gradient(135deg, #081424 0%, #0E2340 100%);
+    color: #F6F9FF;
+    padding: 18px;
+  }
+  .overlay-pill {
+    background: rgba(8, 20, 36, 0.94);
+    color: #F6F9FF;
+    border: 1px solid rgba(106, 214, 255, 0.28);
+    border-radius: 999px;
+    padding: 10px 16px 10px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 12px 28px rgba(8, 20, 36, 0.25);
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <div class="eyebrow">Voxa Standalone Identity &amp; Mockups</div>
+      <h1>Procedural CrystalOrb Identity System</h1>
+      <div class="subtitle">Reusing the exact captured still from <code>CrystalOrb</code> (<code>ActivationVisual.kt</code> <code>startOrbOnly</code>) in <code>VoxaPreview</code> — watery blue texture &amp; crystalline highlights preserved.</div>
+    </div>
+    <div class="badge">Source: emulator-5554 · 184.dp CrystalOrb</div>
+  </div>
+
+  <!-- Primary Lockups -->
+  <div class="grid-3">
+    <div class="card dark">
+      <div class="card-label">Primary Mark · Twilight Ice (#081424)</div>
+      <div class="center-row">
+        <img src="final/voxa-orb-still-halo.png" width="112" height="112" alt="Voxa procedural water orb"/>
+        <svg viewBox="0 0 470 110" width="210" height="49" role="img" aria-label="voxa wordmark">
+          <g fill="#F6F9FF" transform="translate(-280,-74)">
+            <path d="M 284 80 L 310 80 L 336 148 L 362 80 L 388 80 L 348 176 L 324 176 Z"/>
+            <path fill-rule="evenodd" d="M 454 78 A 50 50 0 1 1 453.9 78 Z M 454 102 A 26 26 0 1 0 454.1 102 Z"/>
+            <path d="M 522 80 L 550 80 L 570 110 L 590 80 L 618 80 L 584 128 L 620 176 L 592 176 L 570 144 L 548 176 L 520 176 L 556 128 Z"/>
+            <path fill-rule="evenodd" d="M 684 78 A 50 50 0 1 1 683.9 78 Z M 684 102 A 26 26 0 1 0 684.1 102 Z"/>
+            <rect x="710" y="80" width="24" height="96"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Primary Mark · Light Surface (#FFFFFF)</div>
+      <div class="center-row">
+        <img src="final/voxa-orb-still.png" width="96" height="96" alt="Voxa procedural water orb"/>
+        <svg viewBox="0 0 470 110" width="210" height="49" role="img" aria-label="voxa wordmark">
+          <g fill="#081424" transform="translate(-280,-74)">
+            <path d="M 284 80 L 310 80 L 336 148 L 362 80 L 388 80 L 348 176 L 324 176 Z"/>
+            <path fill-rule="evenodd" d="M 454 78 A 50 50 0 1 1 453.9 78 Z M 454 102 A 26 26 0 1 0 454.1 102 Z"/>
+            <path d="M 522 80 L 550 80 L 570 110 L 590 80 L 618 80 L 584 128 L 620 176 L 592 176 L 570 144 L 548 176 L 520 176 L 556 128 Z"/>
+            <path fill-rule="evenodd" d="M 684 78 A 50 50 0 1 1 683.9 78 Z M 684 102 A 26 26 0 1 0 684.1 102 Z"/>
+            <rect x="710" y="80" width="24" height="96"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card dark">
+      <div class="card-label">Hybrid V-Cradle + Orb Emblem</div>
+      <div class="center-row">
+        <div class="orb-cradle">
+          <img src="final/voxa-orb-still.png" alt="Voxa orb inside V cradle"/>
+          <svg viewBox="0 0 256 256" width="128" height="128" aria-label="V-cradle">
+            <path fill="#1274D0" d="M 26 68 L 68 68 L 128 172 L 188 68 L 230 68 L 148 210 A 22 22 0 0 1 108 210 Z"/>
+          </svg>
+        </div>
+        <div style="font-size: 12px; color: #9DB7D4; max-width: 165px; line-height: 1.5;">
+          Exact captured orb nestled inside the 60° Resonance V-vessel; 1-colour vector companion (<code style="color:#E2EEF9">voxa-symbol-black.svg</code>) retained for print/1-bit use.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scale & Mono Companion -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label">Orb Scale Ladder (Captured Still · Preserved Texture)</div>
+      <div class="scale-row">
+        <div class="scale-item"><img src="final/orb-exports/voxa-orb-128.png" width="96" height="96" alt="96px"/><span>96 px</span></div>
+        <div class="scale-item"><img src="final/orb-exports/voxa-orb-64.png" width="64" height="64" alt="64px"/><span>64 px</span></div>
+        <div class="scale-item"><img src="final/orb-exports/voxa-orb-32.png" width="32" height="32" alt="32px"/><span>32 px</span></div>
+        <div class="scale-item"><img src="final/orb-exports/voxa-orb-32.png" width="24" height="24" alt="24px"/><span>24 px</span></div>
+        <div class="scale-item"><img src="final/orb-exports/voxa-orb-16.png" width="16" height="16" alt="16px"/><span>16 px</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">1-Colour &amp; Reversed Vector Companion (100/100 svg_audit)</div>
+      <div class="scale-row" style="gap: 32px;">
+        <div class="scale-item">
+          <img src="exports/voxa-black.svg" width="72" height="72" alt="Black SVG"/>
+          <span>1-Colour Black</span>
+        </div>
+        <div class="scale-item">
+          <div style="background:#081424; padding: 10px; border-radius: 14px;">
+            <img src="exports/voxa-white.svg" width="52" height="52" alt="White SVG"/>
+          </div>
+          <span>Reversed White</span>
+        </div>
+        <div class="scale-item">
+          <img src="exports/voxa-mono-1274d0.svg" width="72" height="72" alt="Mono Cobalt"/>
+          <span>Brand Mono #1274D0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Context Mockups (Exact Captured Procedural Orb)</div>
+
+  <div class="grid-3">
+    <!-- 1. App Icon -->
+    <div class="mockup-box">
+      <div style="display:flex; align-items:center; justify-content:center; gap:22px; margin:auto 0;">
+        <div class="phone-frame">
+          <div class="app-slot"></div><div class="app-slot"></div><div class="app-slot"></div>
+          <div class="app-slot"></div>
+          <div class="app-slot voxa"><img src="final/orb-exports/voxa-orb-32.png" width="22" height="22" alt=""/></div>
+          <div class="app-slot"></div>
+          <div class="app-slot"></div><div class="app-slot"></div><div class="app-slot"></div>
+        </div>
+        <div style="text-align:center;">
+          <img src="final/orb-exports/voxa-orb-app-icon-512.png" width="92" height="92" style="border-radius:22px; box-shadow:0 8px 20px rgba(8,20,36,0.22);" alt="App Icon"/>
+          <div style="font-size:12px; font-weight:600; margin-top:6px;">Voxa</div>
+        </div>
+      </div>
+      <span class="mockup-pill">Android App Icon</span>
+    </div>
+
+    <!-- 2. Website Hero -->
+    <div class="mockup-box">
+      <div class="browser-mock" style="margin:auto 0;">
+        <div class="browser-bar">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="tab"><img src="final/orb-exports/voxa-orb-16.png" width="12" height="12" alt=""/> Voxa — Assistant</div>
+        </div>
+        <div class="web-hero">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="final/orb-exports/voxa-orb-32.png" width="22" height="22" alt=""/>
+              <span style="font-weight:700; font-size:13px; letter-spacing:0.01em;">voxa</span>
+            </div>
+            <div style="font-size:10px; color:#9DB7D4; display:flex; gap:10px;">
+              <span>Assistant</span><span>Focus</span><span>Privacy</span>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <img src="final/voxa-orb-still-halo.png" width="54" height="54" alt=""/>
+            <div>
+              <div style="font-size:15px; font-weight:700;">Calm voice, clear action.</div>
+              <div style="font-size:11px; color:#9DB7D4; margin-top:3px;">Tap the crystal orb to start a 10m focus block or ask anything.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="mockup-pill">Website &amp; Browser Tab</span>
+    </div>
+
+    <!-- 3. Overlay Pill & Social -->
+    <div class="mockup-box">
+      <div style="display:flex; flex-direction:column; gap:16px; margin:auto 0; align-items:center;">
+        <div class="overlay-pill">
+          <img src="final/voxa-orb-still.png" width="38" height="38" alt=""/>
+          <div>
+            <div style="font-size:12px; font-weight:700;">Listening · Hey Voxa</div>
+            <div style="font-size:10px; color:#8AB4DC;">“Start a 10-minute focus block”</div>
+          </div>
+        </div>
+        <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:14px; padding:12px 16px; width:100%; display:flex; align-items:center; gap:12px;">
+          <img src="final/voxa-orb-still.png" width="44" height="44" alt=""/>
+          <div>
+            <div style="font-size:13px; font-weight:700;">Voxa</div>
+            <div style="font-size:11px; color:var(--muted);">@voxa · Calm voice, clear action.</div>
+          </div>
+        </div>
+      </div>
+      <span class="mockup-pill">Ambient Pill &amp; Social Avatar</span>
+    </div>
+  </div>
+
+</body>
+</html>

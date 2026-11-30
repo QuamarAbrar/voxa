@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Voxa — Custom Geometric Wordmark &amp; Orb Mockup</title>
+<style>
+  :root {
+    --navy: #081424;
+    --navy-card: #0D1E35;
+    --frost: #F6F9FF;
+    --muted: #8AA8C7;
+    --ink: #0B1726;
+    --border: #DCE5F0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    background: #F4F6F9;
+    color: var(--ink);
+    padding: 28px 36px;
+    width: 1400px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #1274D0;
+    margin-bottom: 4px;
+  }
+  h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
+  .sub { font-size: 13px; color: #52657A; margin-top: 3px; }
+  .pill {
+    font-size: 12px;
+    font-weight: 600;
+    background: #E8F2FC;
+    color: #1274D0;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+  }
+  .card.navy {
+    background: var(--navy);
+    border-color: #142B47;
+    color: var(--frost);
+  }
+  .label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #52657A;
+    margin-bottom: 14px;
+  }
+  .card.navy .label { color: var(--muted); }
+  .hero-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 250px;
+  }
+  .hero-stage img.lockup {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+  }
+  /* Android Header Simulation */
+  .android-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .phone-header {
+    background: var(--navy);
+    border: 1px solid #173050;
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .phone-header .right-action {
+    font-size: 13px;
+    font-weight: 500;
+    color: #B6CCE4;
+  }
+  .size-tag {
+    font-size: 11px;
+    color: #6B8299;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .lockup-inline {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .lockup-inline img.orb-bg {
+    position: absolute;
+    left: 10%;
+    opacity: 0.40;
+    pointer-events: none;
+  }
+  .lockup-inline img.wm {
+    position: relative;
+    z-index: 1;
+  }
+  .grid-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+  .specimen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 140px;
+  }
+  .notes {
+    font-size: 12px;
+    color: #52657A;
+    line-height: 1.55;
+    margin-top: 8px;
+  }
+  .card.navy .notes { color: #9BB7D4; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <div class="eyebrow">Voxa Brand Identity · Custom Wordmark v2</div>
+      <h1>Custom Geometric Wordmark + Procedural Water Orb</h1>
+      <div class="sub">Substantial 22-unit strokes, subtly rounded corners, sweeping left V-arm, and lettering leading the hierarchy over the exact captured <code>CrystalOrb</code> on dark navy.</div>
+    </div>
+    <div class="pill">Readability Verified: Hero + Android Header Scale</div>
+  </div>
+
+  <div class="grid-main">
+    <!-- Hero Lockup -->
+    <div class="card navy">
+      <div class="label">Hero Brand Lockup · Lettering Leads Over Captured Orb (#081424)</div>
+      <div class="hero-stage">
+        <img class="lockup" src="voxa-wordmark-orb-lockup.svg" alt="Voxa wordmark over water orb"/>
+      </div>
+      <div class="notes">
+        Orb placed behind the V–o junction at 56% opacity (40% at Android header scale) so its watery blue texture and crystalline highlights anchor the mark without competing with the crisp <code>#F6F9FF</code> wordmark strokes.
+      </div>
+    </div>
+
+    <!-- Android Header Size Readability Verification -->
+    <div class="card">
+      <div class="label">Android Top Header Readability Check (Dark Navy #081424)</div>
+      <div class="android-bars">
+        <div>
+          <div class="size-tag">36 px header height (Large Top Bar)</div>
+          <div class="phone-header">
+            <div class="lockup-inline" style="height:36px;">
+              <img class="orb-bg" src="voxa-orb-still-halo.png" style="width:44px;height:44px;left:18px;" alt=""/>
+              <svg class="wm" viewBox="0 0 580 192" height="36" width="109" aria-label="Voxa">
+                <g fill="#F6F9FF">
+                  <path d="M 44 46 H 76 C 112 46, 132 68, 151 114 L 179 52 Q 182 46, 189 46 H 202 Q 209 46, 206 53 L 164 139 Q 157 148, 149 148 Q 141 148, 135 138 C 117 98, 100 68, 70 68 H 44 Q 38 68, 38 62 V 52 Q 38 46, 44 46 Z"/>
+                  <path fill-rule="evenodd" d="M 270 62 A 42 42 0 1 1 269.9 62 Z M 270 84 A 20 20 0 1 0 270.1 84 Z"/>
+                  <path d="M 338 64 H 358 Q 363 64, 366 69 L 384 91 L 402 69 Q 405 64, 410 64 H 430 Q 435 64, 434 70 L 400 104 L 434 138 Q 437 144, 431 144 H 411 Q 406 144, 403 139 L 384 116 L 365 139 Q 362 144, 357 144 H 337 Q 331 144, 334 138 L 368 104 L 334 70 Q 333 64, 338 64 Z"/>
+                  <path fill-rule="evenodd" d="M 500 62 A 42 42 0 1 1 499.9 62 Z M 500 84 A 20 20 0 1 0 500.1 84 Z"/>
+                  <rect x="520" y="64" width="22" height="80" rx="5"/>
+                </g>
+              </svg>
+            </div>
+            <span class="right-action">Preferences</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="size-tag">28 px header height (Standard VoxaHome Top Bar)</div>
+          <div class="phone-header" style="padding: 10px 18px;">
+            <div class="lockup-inline" style="height:28px;">
+              <img class="orb-bg" src="voxa-orb-still-halo.png" style="width:34px;height:34px;left:14px;" alt=""/>
+              <svg class="wm" viewBox="0 0 580 192" height="28" width="85" aria-label="Voxa">
+                <g fill="#F6F9FF">
+                  <path d="M 44 46 H 76 C 112 46, 132 68, 151 114 L 179 52 Q 182 46, 189 46 H 202 Q 209 46, 206 53 L 164 139 Q 157 148, 149 148 Q 141 148, 135 138 C 117 98, 100 68, 70 68 H 44 Q 38 68, 38 62 V 52 Q 38 46, 44 46 Z"/>
+                  <path fill-rule="evenodd" d="M 270 62 A 42 42 0 1 1 269.9 62 Z M 270 84 A 20 20 0 1 0 270.1 84 Z"/>
+                  <path d="M 338 64 H 358 Q 363 64, 366 69 L 384 91 L 402 69 Q 405 64, 410 64 H 430 Q 435 64, 434 70 L 400 104 L 434 138 Q 437 144, 431 144 H 411 Q 406 144, 403 139 L 384 116 L 365 139 Q 362 144, 357 144 H 337 Q 331 144, 334 138 L 368 104 L 334 70 Q 333 64, 338 64 Z"/>
+                  <path fill-rule="evenodd" d="M 500 62 A 42 42 0 1 1 499.9 62 Z M 500 84 A 20 20 0 1 0 500.1 84 Z"/>
+                  <rect x="520" y="64" width="22" height="80" rx="5"/>
+                </g>
+              </svg>
+            </div>
+            <span class="right-action" style="font-size:12px;">Preferences</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="size-tag">22 px header height (Compact Density)</div>
+          <div class="phone-header" style="padding: 8px 18px;">
+            <div class="lockup-inline" style="height:22px;">
+              <img class="orb-bg" src="voxa-orb-still-halo.png" style="width:28px;height:28px;left:11px;opacity:0.55;" alt=""/>
+              <svg class="wm" viewBox="0 0 580 192" height="22" width="66" aria-label="Voxa">
+                <g fill="#F6F9FF">
+                  <path d="M 44 46 H 76 C 112 46, 132 68, 151 114 L 179 52 Q 182 46, 189 46 H 202 Q 209 46, 206 53 L 164 139 Q 157 148, 149 148 Q 141 148, 135 138 C 117 98, 100 68, 70 68 H 44 Q 38 68, 38 62 V 52 Q 38 46, 44 46 Z"/>
+                  <path fill-rule="evenodd" d="M 270 62 A 42 42 0 1 1 269.9 62 Z M 270 84 A 20 20 0 1 0 270.1 84 Z"/>
+                  <path d="M 338 64 H 358 Q 363 64, 366 69 L 384 91 L 402 69 Q 405 64, 410 64 H 430 Q 435 64, 434 70 L 400 104 L 434 138 Q 437 144, 431 144 H 411 Q 406 144, 403 139 L 384 116 L 365 139 Q 362 144, 357 144 H 337 Q 331 144, 334 138 L 368 104 L 334 70 Q 333 64, 338 64 Z"/>
+                  <path fill-rule="evenodd" d="M 500 62 A 42 42 0 1 1 499.9 62 Z M 500 84 A 20 20 0 1 0 500.1 84 Z"/>
+                  <rect x="520" y="64" width="22" height="80" rx="5"/>
+                </g>
+              </svg>
+            </div>
+            <span class="right-action" style="font-size:11px;">Preferences</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: Vector Wordmark Light / Dark + Orb Source -->
+  <div class="grid-bottom">
+    <div class="card">
+      <div class="label">Standalone Custom Wordmark · Light</div>
+      <div class="specimen">
+        <img src="voxa-wordmark-custom.svg" width="320" alt="Voxa custom wordmark light"/>
+      </div>
+      <div class="notes">Pure path geometry (<code>voxa-wordmark-custom.svg</code>), 22-unit stroke weight, 4–6 unit corner rounding.</div>
+    </div>
+
+    <div class="card navy">
+      <div class="label">Standalone Custom Wordmark · Reversed</div>
+      <div class="specimen">
+        <svg viewBox="0 0 580 192" width="320" aria-label="Voxa reversed">
+          <g fill="#F6F9FF">
+            <path d="M 44 46 H 76 C 112 46, 132 68, 151 114 L 179 52 Q 182 46, 189 46 H 202 Q 209 46, 206 53 L 164 139 Q 157 148, 149 148 Q 141 148, 135 138 C 117 98, 100 68, 70 68 H 44 Q 38 68, 38 62 V 52 Q 38 46, 44 46 Z"/>
+            <path fill-rule="evenodd" d="M 270 62 A 42 42 0 1 1 269.9 62 Z M 270 84 A 20 20 0 1 0 270.1 84 Z"/>
+            <path d="M 338 64 H 358 Q 363 64, 366 69 L 384 91 L 402 69 Q 405 64, 410 64 H 430 Q 435 64, 434 70 L 400 104 L 434 138 Q 437 144, 431 144 H 411 Q 406 144, 403 139 L 384 116 L 365 139 Q 362 144, 357 144 H 337 Q 331 144, 334 138 L 368 104 L 334 70 Q 333 64, 338 64 Z"/>
+            <path fill-rule="evenodd" d="M 500 62 A 42 42 0 1 1 499.9 62 Z M 500 84 A 20 20 0 1 0 500.1 84 Z"/>
+            <rect x="520" y="64" width="22" height="80" rx="5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="notes">Crisp separation of counters (<code>o</code>, <code>a</code>) and X-junctions without irradiation fill-in.</div>
+    </div>
+
+    <div class="card navy">
+      <div class="label">Original Captured CrystalOrb Still</div>
+      <div class="specimen" style="gap: 18px;">
+        <img src="voxa-orb-still.png" width="112" height="112" alt="Original procedural water orb still"/>
+        <div class="notes" style="margin-top:0; max-width: 190px;">
+          Captured from <code>VoxaPreview</code> (<code>CrystalOrb</code> · <code>ActivationVisual.kt</code> <code>startOrbOnly</code>). Zero synthetic redrawing.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

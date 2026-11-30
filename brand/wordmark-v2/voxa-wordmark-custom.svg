@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 192" width="580" height="192" role="img" aria-labelledby="title">
+  <title id="title">Voxa — Custom Geometric Wordmark</title>
+  <g id="wordmark" fill="#081424">
+    <!-- V: left arm emerges horizontally from the left and sweeps down into a rounded base -->
+    <g id="letter-v">
+      <path d="M 44 46
+               H 76
+               C 112 46, 132 68, 151 114
+               L 179 52
+               Q 182 46, 189 46
+               H 202
+               Q 209 46, 206 53
+               L 164 139
+               Q 157 148, 149 148
+               Q 141 148, 135 138
+               C 117 98, 100 68, 70 68
+               H 44
+               Q 38 68, 38 62
+               V 52
+               Q 38 46, 44 46 Z"/>
+    </g>
+    <!-- o: substantial 22-unit geometric ring with 2px optical overshoot -->
+    <g id="letter-o">
+      <path fill-rule="evenodd" d="M 270 62 A 42 42 0 1 1 269.9 62 Z M 270 84 A 20 20 0 1 0 270.1 84 Z"/>
+    </g>
+    <!-- x: exact 45-degree diagonals with subtly rounded terminals -->
+    <g id="letter-x">
+      <path d="M 338 64
+               H 358
+               Q 363 64, 366 69
+               L 384 91
+               L 402 69
+               Q 405 64, 410 64
+               H 430
+               Q 435 64, 434 70
+               L 400 104
+               L 434 138
+               Q 437 144, 431 144
+               H 411
+               Q 406 144, 403 139
+               L 384 116
+               L 365 139
+               Q 362 144, 357 144
+               H 337
+               Q 331 144, 334 138
+               L 368 104
+               L 334 70
+               Q 333 64, 338 64 Z"/>
+    </g>
+    <!-- a: geometric circular bowl + subtly rounded flush right stem -->
+    <g id="letter-a">
+      <path fill-rule="evenodd" d="M 500 62 A 42 42 0 1 1 499.9 62 Z M 500 84 A 20 20 0 1 0 500.1 84 Z"/>
+      <rect x="520" y="64" width="22" height="80" rx="5"/>
+    </g>
+  </g>
+</svg>

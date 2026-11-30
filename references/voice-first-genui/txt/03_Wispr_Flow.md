@@ -1,0 +1,7 @@
+# Wispr Flow — Android speech input, not a complete agent
+
+**Evidence:** S18–S19 and https://docs.wisprflow.ai/articles/8858845757-setup-wispr-flow-on-android-android-settings. Wispr describes Android 13+ dictation via a floating bubble with self-corrections and text cleanup. Its Android FAQ says transcription requires internet. Its Voice Interface API documents WebSocket and REST speech-to-text; eligibility, terms, cost and exact integration must be checked separately. Flow’s Android help says its accessibility service inserts text but cannot perform gestures.
+
+**Images:** `img/wispr/play_1.png` is publisher Play Store artwork, not a live test. It places an Android phone over a photographic backdrop, with a dark message composer and keyboard, plus a magnified floating transcription strip showing cancel, waveform and accept controls. `play_2.png` pairs a phone chat input and floating Flow button with application logos. The composition emphasizes input near the current task rather than a full-screen assistant. It does not establish arbitrary device control, hands-free wake, offline speech, or full compatibility with every text field.
+
+**Adopt:** Treat transcription as an input adapter, preserve the final corrected utterance and ask for clarification when necessary. **Avoid:** sending text automatically or treating cleaned text as perfect. **Synthetic test:** “Meeting at four—actually three” → parse 3 PM; verify date, destination and any send approval independently.
